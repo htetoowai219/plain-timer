@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,8 @@ import androidx.compose.ui.unit.sp
 import com.plainsuite.plaintimer.timer.TimerPhase
 import com.plainsuite.plaintimer.timer.TimerStatus
 import com.plainsuite.plaintimer.ui.components.DurationPickerModal
+import com.plainsuite.plaintimer.ui.components.PlainIconButton
+import com.plainsuite.plaintimer.ui.components.PlainTopBar
 import com.plainsuite.plaintimer.ui.icons.PlainIcons
 import com.plainsuite.plaintimer.ui.theme.PlainMotion
 import com.plainsuite.plaintimer.ui.theme.PlainRadius
@@ -66,69 +67,25 @@ fun FocusScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.background)
-            .statusBarsPadding(),
+            .background(colors.background),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        // Top Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = PlainSpacing.pageMargin,
-                    end = PlainSpacing.pageMargin,
-                    top = PlainSpacing.gutterLg,
-                    bottom = PlainSpacing.gutterMd,
-                ),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Timer",
-                style = PlainTheme.typography.headlineMd,
-                color = colors.onBackground,
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(PlainRadius.md)
-                        .background(colors.surface)
-                        .border(PlainSpacing.hairline, colors.border, PlainRadius.md)
-                        .clickable(role = Role.Button, onClick = onToggleTheme),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = if (uiState.isDarkTheme) PlainIcons.Sun else PlainIcons.Moon,
-                        contentDescription = "Toggle light or dark theme",
-                        tint = colors.mutedText,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(PlainRadius.md)
-                        .background(colors.surface)
-                        .border(PlainSpacing.hairline, colors.border, PlainRadius.md)
-                        .clickable(role = Role.Button, onClick = onOpenSettings),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = PlainIcons.Settings,
-                        contentDescription = "Settings",
-                        tint = colors.mutedText,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-        }
+        PlainTopBar(
+            title = "Timer",
+            actions = {
+                PlainIconButton(
+                    icon = if (uiState.isDarkTheme) PlainIcons.Sun else PlainIcons.Moon,
+                    contentDescription = "Toggle light or dark theme",
+                    onClick = onToggleTheme,
+                )
+                PlainIconButton(
+                    icon = PlainIcons.Settings,
+                    contentDescription = "Settings",
+                    onClick = onOpenSettings,
+                )
+            },
+        )
 
         // Center Hero: Ultra-Thin 288dp Circular Progress Ring
         Column(

@@ -14,11 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -26,10 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.plainsuite.plaintimer.ui.components.PlainIconButton
 import com.plainsuite.plaintimer.ui.components.PlainLogoMark
 import com.plainsuite.plaintimer.ui.components.PlainSwitch
+import com.plainsuite.plaintimer.ui.components.PlainTopBar
 import com.plainsuite.plaintimer.ui.icons.PlainIcons
 import com.plainsuite.plaintimer.ui.theme.PlainRadius
 import com.plainsuite.plaintimer.ui.theme.PlainSpacing
@@ -51,51 +49,28 @@ fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.background)
-            .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
-        // Header with Back button + "Settings" matching Plain Notes
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = PlainSpacing.pageMargin,
-                    vertical = PlainSpacing.gutterMd,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(PlainRadius.md)
-                    .clickable(role = Role.Button, onClick = onNavigateBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = PlainIcons.Back,
+        PlainTopBar(
+            title = "Settings",
+            navigationIcon = {
+                PlainIconButton(
+                    icon = PlainIcons.Back,
                     contentDescription = "Back",
-                    tint = colors.mutedText,
-                    modifier = Modifier.size(20.dp),
+                    onClick = onNavigateBack,
                 )
-            }
-
-            Text(
-                text = "Settings",
-                style = typography.headlineMd,
-                color = colors.onBackground,
-            )
-        }
+            },
+        )
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    horizontal = PlainSpacing.pageMargin,
+                    horizontal = PlainSpacing.gutterMd,
                     vertical = PlainSpacing.gutterSm,
                 ),
-            verticalArrangement = Arrangement.spacedBy(PlainSpacing.gutterLg),
+            verticalArrangement = Arrangement.spacedBy(PlainSpacing.gutterMd),
         ) {
             // About Card
             Row(

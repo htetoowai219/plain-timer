@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -42,6 +41,7 @@ import com.plainsuite.plaintimer.audio.AmbientChannel
 import com.plainsuite.plaintimer.timer.DurationFormatter
 import com.plainsuite.plaintimer.ui.components.PlainSlider
 import com.plainsuite.plaintimer.ui.components.PlainSwitch
+import com.plainsuite.plaintimer.ui.components.PlainTopBar
 import com.plainsuite.plaintimer.ui.icons.PlainIcons
 import com.plainsuite.plaintimer.ui.theme.PlainMotion
 import com.plainsuite.plaintimer.ui.theme.PlainRadius
@@ -68,54 +68,39 @@ fun AudioScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.background)
-            .statusBarsPadding()
-            .verticalScroll(scrollState),
+            .background(colors.background),
     ) {
-        // Header: Audio + Sync with Timer
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = PlainSpacing.pageMargin,
-                    end = PlainSpacing.pageMargin,
-                    top = PlainSpacing.gutterLg,
-                    bottom = PlainSpacing.gutterMd,
-                ),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Audio",
-                style = PlainTheme.typography.headlineMd,
-                color = colors.onBackground,
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = { onToggleSync(!uiState.syncWithTimer) },
-                ),
-            ) {
-                Text(
-                    text = "Sync with Timer",
-                    style = PlainTheme.typography.labelSm,
-                    color = colors.mutedText,
-                )
-                PlainSwitch(
-                    checked = uiState.syncWithTimer,
-                    onCheckedChange = onToggleSync,
-                )
-            }
-        }
+        PlainTopBar(
+            title = "Audio",
+            actions = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { onToggleSync(!uiState.syncWithTimer) },
+                    ),
+                ) {
+                    Text(
+                        text = "Sync with Timer",
+                        style = PlainTheme.typography.labelSm,
+                        color = colors.mutedText,
+                    )
+                    PlainSwitch(
+                        checked = uiState.syncWithTimer,
+                        onCheckedChange = onToggleSync,
+                    )
+                }
+            },
+        )
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = PlainSpacing.pageMargin, vertical = PlainSpacing.gutterMd),
+                .weight(1f)
+                .verticalScroll(scrollState)
+                .padding(horizontal = PlainSpacing.gutterMd, vertical = PlainSpacing.gutterSm),
             verticalArrangement = Arrangement.spacedBy(PlainSpacing.gutterLg),
         ) {
             // Section 1 — Track 1: Ambient Sounds (2x2 Grid)

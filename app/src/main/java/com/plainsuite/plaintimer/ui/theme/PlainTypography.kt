@@ -37,6 +37,13 @@ data class PlainTypography(
         letterSpacing = (-0.5).sp,
         fontFeatureSettings = "tnum",
     ),
+    val headlineLg: TextStyle = TextStyle(
+        fontFamily = InterFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 24.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.25).sp,
+    ),
     val headlineMd: TextStyle = TextStyle(
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Medium,
