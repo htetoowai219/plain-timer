@@ -1,33 +1,27 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="120dp"
-    android:height="120dp"
-    android:viewportWidth="120"
-    android:viewportHeight="120">
-    <!-- Track circle -->
-    <path
-        android:pathData="M60,26 A34,34 0 1,1 59.999,26 Z"
-        android:strokeWidth="7"
-        android:strokeColor="#323634" />
-    <!-- 270-degree active arc -->
-    <path
-        android:pathData="M60,26 A34,34 0 1,1 26,60"
-        android:strokeWidth="7"
-        android:strokeColor="#84B59F"
-        android:strokeLineCap="round" />
-    <!-- Cardinal ticks -->
-    <path
-        android:pathData="M60,33.5 L60,37.5 M86.5,60 L82.5,60 M60,86.5 L60,82.5 M33.5,60 L37.5,60"
-        android:strokeWidth="2"
-        android:strokeColor="#949C98"
-        android:strokeLineCap="round" />
-    <!-- Timer hands -->
-    <path
-        android:pathData="M60,60 L60,52.135 M60,60 L47.9,60"
-        android:strokeWidth="2.8"
-        android:strokeColor="#84B59F"
-        android:strokeLineCap="round" />
-    <!-- Center pivot -->
-    <path
-        android:pathData="M60,57.9 A2.1,2.1 0 1,1 59.999,57.9 Z"
-        android:fillColor="#84B59F" />
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group
+        android:pivotX="50"
+        android:pivotY="50"
+        android:scaleX="0.851"
+        android:scaleY="0.851">
+        <path
+            android:pathData="M 58.23,82.99 A 34,34 0 0,1 40.63,17.32"
+            android:strokeWidth="4.5"
+            android:strokeColor="#F2F4F3"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 50,16 A 34,34 0 0,1 67,79.44"
+            android:strokeWidth="4.5"
+            android:strokeColor="#84B59F"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#84B59F"
+            android:pathData="M 50,45.73 A 4.27,4.27 0 1,0 50,54.27 A 4.27,4.27 0 1,0 50,45.73 Z" />
+    </group>
 </vector>
