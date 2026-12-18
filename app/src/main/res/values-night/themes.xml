@@ -1,13 +1,13 @@
 <resources>
+    <color name="plain_background">#1C1E1D</color>
+
     <style name="Theme.PlainTimer" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/plain_background_dark</item>
+        <item name="android:windowBackground">@color/plain_background</item>
     </style>
 
     <style name="Theme.PlainTimer.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/plain_background_dark</item>
+        <item name="windowSplashScreenBackground">@color/plain_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_plain_timer_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.PlainTimer</item>
     </style>
-
-    <color name="plain_background_dark">#1C1E1D</color>
 </resources>
