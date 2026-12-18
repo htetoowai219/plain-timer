@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Plain Timer</string>
+    <string name="timer_notification_channel_name">Focus Session</string>
+    <string name="timer_notification_channel_description">Keeps the Pomodoro timer running accurately while the device is face down.</string>
+</resources>
