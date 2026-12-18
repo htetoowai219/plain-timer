@@ -16,6 +16,7 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.plainsuite.plaintimer.MainActivity
 import com.plainsuite.plaintimer.R
+import com.plainsuite.plaintimer.audio.StartFeedbackPlayer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -80,7 +81,8 @@ class TimerForegroundService : LifecycleService() {
                     EXTRA_DURATION_SECONDS,
                     TimerServiceBridge.state.value.totalDurationSeconds,
                 ).coerceAtLeast(1)
-                startCountdown(durationSec * 1000L, durationSec)
+                val triggerHaptic = intent.getBooleanExtra(EXTRA_TRIGGER_FLIP_HAPTIC, false)
+                startCountdown(durationSec * 1000L, durationSec, triggerHaptic)
             }
 
             ACTION_PAUSE -> {
@@ -91,7 +93,8 @@ class TimerForegroundService : LifecycleService() {
             ACTION_RESUME -> {
                 val current = TimerServiceBridge.state.value
                 val remaining = current.remainingMillis.coerceAtLeast(1000L)
-                startCountdown(remaining, current.totalDurationSeconds)
+                val triggerHaptic = intent.getBooleanExtra(EXTRA_TRIGGER_FLIP_HAPTIC, false)
+                startCountdown(remaining, current.totalDurationSeconds, triggerHaptic)
             }
 
             ACTION_RESET -> resetCountdown()
@@ -99,7 +102,11 @@ class TimerForegroundService : LifecycleService() {
         return START_NOT_STICKY
     }
 
-    private fun startCountdown(durationMillis: Long, totalDurationSeconds: Int) {
+    private fun startCountdown(
+        durationMillis: Long,
+        totalDurationSeconds: Int,
+        triggerFlipHaptic: Boolean = false,
+    ) {
         endElapsedRealtimeMs = SystemClock.elapsedRealtime() + durationMillis
         lastNotifiedSecond = -1L
 
@@ -124,6 +131,12 @@ class TimerForegroundService : LifecycleService() {
             buildNotification(DurationFormatter.formatClock(durationMillis)),
             foregroundServiceType,
         )
+
+        // Trigger hardware haptic after entering foreground-service state so Android never
+        // suppresses the motor pulse when the display turns off on flip.
+        if (triggerFlipHaptic) {
+            StartFeedbackPlayer(this).playFlipStartConfirmation()
+        }
 
         tickerJob?.cancel()
         tickerJob = lifecycleScope.launch {
@@ -278,12 +291,14 @@ class TimerForegroundService : LifecycleService() {
         const val ACTION_RESET = "com.plainsuite.plaintimer.action.RESET"
         const val EXTRA_DURATION_SECONDS = "extra_duration_seconds"
         const val EXTRA_PAUSE_BY_FLIP_UP = "extra_pause_by_flip_up"
+        const val EXTRA_TRIGGER_FLIP_HAPTIC = "extra_trigger_flip_haptic"
 
         fun sendAction(
             context: Context,
             action: String,
             durationSeconds: Int? = null,
             pauseByFlipUp: Boolean = true,
+            triggerFlipHaptic: Boolean = false,
         ) {
             val intent = Intent(context, TimerForegroundService::class.java).apply {
                 this.action = action
@@ -292,6 +307,9 @@ class TimerForegroundService : LifecycleService() {
                 }
                 if (action == ACTION_PAUSE) {
                     putExtra(EXTRA_PAUSE_BY_FLIP_UP, pauseByFlipUp)
+                }
+                if (triggerFlipHaptic) {
+                    putExtra(EXTRA_TRIGGER_FLIP_HAPTIC, true)
                 }
             }
             if (action == ACTION_START || action == ACTION_RESUME) {

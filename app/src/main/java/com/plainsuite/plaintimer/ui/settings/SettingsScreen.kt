@@ -169,15 +169,13 @@ fun SettingsScreen(
                 // Manual Timer Mode Row
                 SettingsToggleRow(
                     title = "Show Manual Play Button",
-                    subtitle = "Control the timer with a play/pause button instead of flipping your phone face down.",
                     checked = uiState.manualMode,
                     onCheckedChange = onSetManualMode,
                 )
 
-                // Start Feedback Row
+                // Vibrate on Flip Row
                 SettingsToggleRow(
-                    title = "Sound & Vibrate on Flip",
-                    subtitle = "Play a subtle chime and haptic pulse when a session starts face down.",
+                    title = "Vibrate on Flip",
                     checked = uiState.startFeedbackEnabled,
                     onCheckedChange = onSetStartFeedbackEnabled,
                 )
@@ -191,7 +189,6 @@ fun SettingsScreen(
 @Composable
 private fun SettingsToggleRow(
     title: String,
-    subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
@@ -211,23 +208,14 @@ private fun SettingsToggleRow(
             )
             .padding(PlainSpacing.gutterMd),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterMd),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Column(
+        Text(
+            text = title,
+            style = typography.titleSm,
+            color = colors.onSurface,
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(PlainSpacing.gutterXs),
-        ) {
-            Text(
-                text = title,
-                style = typography.titleSm,
-                color = colors.onSurface,
-            )
-            Text(
-                text = subtitle,
-                style = typography.labelSm,
-                color = colors.mutedText,
-            )
-        }
+        )
 
         PlainSwitch(
             checked = checked,

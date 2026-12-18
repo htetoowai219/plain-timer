@@ -27,7 +27,6 @@ import com.plainsuite.plaintimer.ui.theme.PlainTheme
 
 @Composable
 fun InterruptionOverlay(
-    onResumeFocus: () -> Unit,
     onEndSession: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -72,45 +71,28 @@ fun InterruptionOverlay(
                         color = colors.onSurface,
                     )
                     Text(
-                        text = "Flip phone face down to resume, or end this session.",
+                        text = "Place phone face down to resume.",
                         style = PlainTheme.typography.bodyMd,
                         color = colors.mutedText,
                     )
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm)) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(PlainRadius.md)
-                        .background(colors.actionSolid)
-                        .clickable(onClick = onResumeFocus)
-                        .padding(vertical = PlainSpacing.gutterMd, horizontal = PlainSpacing.gutterLg),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "Resume Focus",
-                        style = PlainTheme.typography.labelMd,
-                        color = colors.onActionSolid,
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(PlainRadius.md)
-                        .border(PlainSpacing.hairline, colors.border, PlainRadius.md)
-                        .clickable(onClick = onEndSession)
-                        .padding(vertical = PlainSpacing.gutterMd, horizontal = PlainSpacing.gutterLg),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "End Session",
-                        style = PlainTheme.typography.labelMd,
-                        color = colors.mutedText,
-                    )
-                }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(PlainRadius.md)
+                    .background(colors.background)
+                    .border(PlainSpacing.hairline, colors.border, PlainRadius.md)
+                    .clickable(onClick = onEndSession)
+                    .padding(vertical = PlainSpacing.gutterMd, horizontal = PlainSpacing.gutterLg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "End Session",
+                    style = PlainTheme.typography.labelMd,
+                    color = colors.onSurface,
+                )
             }
         }
     }

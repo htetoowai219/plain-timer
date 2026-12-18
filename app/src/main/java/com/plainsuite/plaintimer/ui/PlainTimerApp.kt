@@ -156,7 +156,6 @@ fun PlainTimerApp(app: PlainTimerApplication) {
             exit = fadeOut(tween(PlainMotion.SurfaceExitMs, easing = PlainMotion.SurfaceExitEasing)),
         ) {
             InterruptionOverlay(
-                onResumeFocus = focusViewModel::resumeFocus,
                 onEndSession = focusViewModel::endSession,
             )
         }

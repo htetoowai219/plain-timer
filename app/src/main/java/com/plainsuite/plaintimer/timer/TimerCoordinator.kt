@@ -2,7 +2,6 @@ package com.plainsuite.plaintimer.timer
 
 import android.content.Context
 import com.plainsuite.plaintimer.audio.DualTrackAudioController
-import com.plainsuite.plaintimer.audio.StartFeedbackPlayer
 import com.plainsuite.plaintimer.data.PreferencesRepository
 import com.plainsuite.plaintimer.sensor.FaceDownSensorEngine
 import com.plainsuite.plaintimer.sensor.FaceDownState
@@ -19,7 +18,6 @@ class TimerCoordinator(
     private val preferencesRepository: PreferencesRepository,
     private val sensorEngine: FaceDownSensorEngine,
     private val audioController: DualTrackAudioController,
-    private val startFeedbackPlayer: StartFeedbackPlayer,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -77,20 +75,16 @@ class TimerCoordinator(
                             context = context,
                             action = TimerForegroundService.ACTION_START,
                             durationSeconds = snapshot.totalDurationSeconds,
+                            triggerFlipHaptic = startFeedbackEnabled,
                         )
-                        if (startFeedbackEnabled) {
-                            startFeedbackPlayer.playFlipStartConfirmation()
-                        }
                     }
 
                     TimerStatus.PausedByFlipUp, TimerStatus.Paused -> {
                         TimerForegroundService.sendAction(
                             context = context,
                             action = TimerForegroundService.ACTION_RESUME,
+                            triggerFlipHaptic = startFeedbackEnabled,
                         )
-                        if (startFeedbackEnabled) {
-                            startFeedbackPlayer.playFlipStartConfirmation()
-                        }
                     }
 
                     TimerStatus.Running -> Unit

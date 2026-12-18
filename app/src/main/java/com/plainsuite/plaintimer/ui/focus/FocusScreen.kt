@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.sp
 import com.plainsuite.plaintimer.timer.TimerPhase
 import com.plainsuite.plaintimer.timer.TimerStatus
 import com.plainsuite.plaintimer.ui.components.DurationPickerModal
-import com.plainsuite.plaintimer.ui.components.PlainLogoMark
 import com.plainsuite.plaintimer.ui.icons.PlainIcons
 import com.plainsuite.plaintimer.ui.theme.PlainMotion
 import com.plainsuite.plaintimer.ui.theme.PlainRadius
@@ -85,7 +84,11 @@ fun FocusScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlainLogoMark(size = 28.dp)
+            Text(
+                text = "Timer",
+                style = PlainTheme.typography.headlineMd,
+                color = colors.onBackground,
+            )
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
