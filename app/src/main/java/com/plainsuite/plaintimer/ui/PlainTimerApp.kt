@@ -30,10 +30,14 @@ import com.plainsuite.plaintimer.ui.components.PlainTab
 import com.plainsuite.plaintimer.ui.focus.FocusScreen
 import com.plainsuite.plaintimer.ui.focus.FocusViewModel
 import com.plainsuite.plaintimer.ui.focus.InterruptionOverlay
+import com.plainsuite.plaintimer.ui.settings.SettingsScreen
+import com.plainsuite.plaintimer.ui.settings.SettingsViewModel
 import com.plainsuite.plaintimer.ui.splash.BootSplashScreen
 import com.plainsuite.plaintimer.ui.theme.PlainMotion
 import com.plainsuite.plaintimer.ui.theme.PlainTheme
 import kotlinx.coroutines.delay
+
+private const val ROUTE_SETTINGS = "settings"
 
 @Composable
 fun PlainTimerApp(app: PlainTimerApplication) {
@@ -43,13 +47,21 @@ fun PlainTimerApp(app: PlainTimerApplication) {
     val audioViewModel: AudioViewModel = viewModel(
         factory = AudioViewModel.Factory(app.preferencesRepository, app.audioController),
     )
+    val settingsViewModel: SettingsViewModel = viewModel(
+        factory = SettingsViewModel.Factory(app.preferencesRepository),
+    )
 
     val focusState by focusViewModel.uiState.collectAsStateWithLifecycle()
     val audioState by audioViewModel.uiState.collectAsStateWithLifecycle()
+    val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
 
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentTab = if (backStackEntry?.destination?.route == PlainTab.Audio.route) {
+    val currentRoute = backStackEntry?.destination?.route
+    val showBottomBar = currentRoute == null ||
+        currentRoute == PlainTab.Focus.route ||
+        currentRoute == PlainTab.Audio.route
+    val currentTab = if (currentRoute == PlainTab.Audio.route) {
         PlainTab.Audio
     } else {
         PlainTab.Focus
@@ -82,9 +94,16 @@ fun PlainTimerApp(app: PlainTimerApplication) {
                     FocusScreen(
                         uiState = focusState,
                         onToggleTheme = focusViewModel::toggleTheme,
+                        onOpenSettings = {
+                            navController.navigate(ROUTE_SETTINGS) {
+                                launchSingleTop = true
+                            }
+                        },
                         onOpenDurationPicker = focusViewModel::openDurationPicker,
                         onCloseDurationPicker = focusViewModel::closeDurationPicker,
                         onApplyDuration = focusViewModel::applyDuration,
+                        onToggleManualPlayPause = focusViewModel::toggleManualPlayPause,
+                        onResetSession = focusViewModel::endSession,
                     )
                 }
 
@@ -102,25 +121,37 @@ fun PlainTimerApp(app: PlainTimerApplication) {
                         onYoutubeVolumeChange = audioViewModel::setYoutubeVolume,
                     )
                 }
+
+                composable(ROUTE_SETTINGS) {
+                    SettingsScreen(
+                        uiState = settingsState,
+                        onNavigateBack = { navController.popBackStack() },
+                        onSetDarkTheme = settingsViewModel::setDarkTheme,
+                        onSetManualMode = settingsViewModel::setManualMode,
+                        onSetStartFeedbackEnabled = settingsViewModel::setStartFeedbackEnabled,
+                    )
+                }
             }
 
-            PlainBottomBar(
-                currentTab = currentTab,
-                onSelectTab = { tab ->
-                    if (tab != currentTab) {
-                        navController.navigate(tab.route) {
-                            popUpTo(PlainTab.Focus.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+            if (showBottomBar) {
+                PlainBottomBar(
+                    currentTab = currentTab,
+                    onSelectTab = { tab ->
+                        if (tab != currentTab) {
+                            navController.navigate(tab.route) {
+                                popUpTo(PlainTab.Focus.route) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
 
-        // Flip-Up Interruption Guard Overlay
+        // Flip-Up Interruption Guard Overlay (hidden in manual mode)
         AnimatedVisibility(
-            visible = focusState.status == TimerStatus.PausedByFlipUp,
+            visible = !focusState.isManualMode && focusState.status == TimerStatus.PausedByFlipUp,
             enter = fadeIn(tween(PlainMotion.SurfaceEnterMs, easing = PlainMotion.SurfaceEnterEasing)),
             exit = fadeOut(tween(PlainMotion.SurfaceExitMs, easing = PlainMotion.SurfaceExitEasing)),
         ) {

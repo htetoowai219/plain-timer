@@ -6,10 +6,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.plainsuite.plaintimer.MainActivity
@@ -26,6 +28,10 @@ object TimerServiceBridge {
     private val _state = MutableStateFlow(TimerSnapshot())
     val state: StateFlow<TimerSnapshot> = _state.asStateFlow()
 
+    @Volatile
+    var isServiceRunning: Boolean = false
+        internal set
+
     internal fun update(transform: (TimerSnapshot) -> TimerSnapshot) {
         _state.value = transform(_state.value)
     }
@@ -41,6 +47,16 @@ object TimerServiceBridge {
             )
         }
     }
+
+    fun convertFlipUpPauseToManualPause() {
+        update {
+            if (it.status == TimerStatus.PausedByFlipUp) {
+                it.copy(status = TimerStatus.Paused)
+            } else {
+                it
+            }
+        }
+    }
 }
 
 class TimerForegroundService : LifecycleService() {
@@ -52,6 +68,7 @@ class TimerForegroundService : LifecycleService() {
 
     override fun onCreate() {
         super.onCreate()
+        TimerServiceBridge.isServiceRunning = true
         ensureNotificationChannel()
     }
 
@@ -66,7 +83,10 @@ class TimerForegroundService : LifecycleService() {
                 startCountdown(durationSec * 1000L, durationSec)
             }
 
-            ACTION_PAUSE -> pauseCountdown()
+            ACTION_PAUSE -> {
+                val byFlipUp = intent.getBooleanExtra(EXTRA_PAUSE_BY_FLIP_UP, true)
+                pauseCountdown(byFlipUp)
+            }
 
             ACTION_RESUME -> {
                 val current = TimerServiceBridge.state.value
@@ -93,7 +113,17 @@ class TimerForegroundService : LifecycleService() {
         }
 
         acquireWakeLock(durationMillis + 60_000L)
-        startForeground(NOTIFICATION_ID, buildNotification(DurationFormatter.formatClock(durationMillis)))
+        val foregroundServiceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else {
+            0
+        }
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            buildNotification(DurationFormatter.formatClock(durationMillis)),
+            foregroundServiceType,
+        )
 
         tickerJob?.cancel()
         tickerJob = lifecycleScope.launch {
@@ -128,7 +158,7 @@ class TimerForegroundService : LifecycleService() {
         }
     }
 
-    private fun pauseCountdown() {
+    private fun pauseCountdown(byFlipUp: Boolean) {
         tickerJob?.cancel()
         tickerJob = null
         releaseWakeLock()
@@ -139,11 +169,12 @@ class TimerForegroundService : LifecycleService() {
             TimerServiceBridge.state.value.remainingMillis
         }
 
+        val pausedStatus = if (byFlipUp) TimerStatus.PausedByFlipUp else TimerStatus.Paused
         TimerServiceBridge.update {
             if (it.status == TimerStatus.Running) {
                 it.copy(
                     remainingMillis = remaining,
-                    status = TimerStatus.PausedByFlipUp,
+                    status = pausedStatus,
                 )
             } else {
                 it
@@ -230,6 +261,7 @@ class TimerForegroundService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        TimerServiceBridge.isServiceRunning = false
         tickerJob?.cancel()
         releaseWakeLock()
         super.onDestroy()
@@ -245,22 +277,59 @@ class TimerForegroundService : LifecycleService() {
         const val ACTION_RESUME = "com.plainsuite.plaintimer.action.RESUME"
         const val ACTION_RESET = "com.plainsuite.plaintimer.action.RESET"
         const val EXTRA_DURATION_SECONDS = "extra_duration_seconds"
+        const val EXTRA_PAUSE_BY_FLIP_UP = "extra_pause_by_flip_up"
 
-        fun sendAction(context: Context, action: String, durationSeconds: Int? = null) {
+        fun sendAction(
+            context: Context,
+            action: String,
+            durationSeconds: Int? = null,
+            pauseByFlipUp: Boolean = true,
+        ) {
             val intent = Intent(context, TimerForegroundService::class.java).apply {
                 this.action = action
                 if (durationSeconds != null) {
                     putExtra(EXTRA_DURATION_SECONDS, durationSeconds)
                 }
+                if (action == ACTION_PAUSE) {
+                    putExtra(EXTRA_PAUSE_BY_FLIP_UP, pauseByFlipUp)
+                }
             }
             if (action == ACTION_START || action == ACTION_RESUME) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(intent)
-                } else {
-                    context.startService(intent)
+                runCatching {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        context.startForegroundService(intent)
+                    } else {
+                        context.startService(intent)
+                    }
                 }
             } else {
-                context.startService(intent)
+                if (TimerServiceBridge.isServiceRunning) {
+                    val sent = runCatching { context.startService(intent) }.isSuccess
+                    if (!sent) {
+                        applyDirectFallback(action, pauseByFlipUp)
+                    }
+                } else {
+                    applyDirectFallback(action, pauseByFlipUp)
+                }
+            }
+        }
+
+        private fun applyDirectFallback(action: String, pauseByFlipUp: Boolean) {
+            when (action) {
+                ACTION_PAUSE -> {
+                    val pausedStatus = if (pauseByFlipUp) TimerStatus.PausedByFlipUp else TimerStatus.Paused
+                    TimerServiceBridge.update {
+                        if (it.status == TimerStatus.Running) it.copy(status = pausedStatus) else it
+                    }
+                }
+                ACTION_RESET -> {
+                    TimerServiceBridge.update {
+                        it.copy(
+                            remainingMillis = it.totalDurationSeconds * 1000L,
+                            status = TimerStatus.Idle,
+                        )
+                    }
+                }
             }
         }
     }

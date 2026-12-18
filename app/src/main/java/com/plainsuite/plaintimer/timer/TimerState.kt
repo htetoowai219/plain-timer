@@ -8,6 +8,7 @@ enum class TimerPhase {
 enum class TimerStatus {
     Idle,
     Running,
+    Paused,
     PausedByFlipUp,
     Completed,
 }

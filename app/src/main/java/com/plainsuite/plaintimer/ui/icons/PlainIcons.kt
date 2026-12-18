@@ -230,4 +230,84 @@ object PlainIcons {
             }
         }
     }
+
+    val Settings: ImageVector by lazy {
+        strokeIcon("PlainSettings") {
+            strokePath {
+                moveTo(12f, 9f)
+                arcTo(3f, 3f, 0f, isMoreThanHalf = true, isPositiveArc = false, 12f, 15f)
+                arcTo(3f, 3f, 0f, isMoreThanHalf = true, isPositiveArc = false, 12f, 9f)
+                close()
+                moveTo(19.4f, 15f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 19.73f, 16.82f)
+                lineTo(19.79f, 16.88f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 16.96f, 19.71f)
+                lineTo(16.9f, 19.65f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 15.08f, 19.32f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 14.08f, 20.83f)
+                verticalLineTo(21f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 10.08f, 21f)
+                verticalLineTo(20.91f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 9f, 19.4f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 7.18f, 19.73f)
+                lineTo(7.12f, 19.79f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 4.29f, 16.96f)
+                lineTo(4.35f, 16.9f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 4.68f, 15.08f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 3.17f, 14.08f)
+                horizontalLineTo(3f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 3f, 10.08f)
+                horizontalLineTo(3.09f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 4.6f, 9f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 4.27f, 7.18f)
+                lineTo(4.21f, 7.12f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 7.04f, 4.29f)
+                lineTo(7.1f, 4.35f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 8.92f, 4.68f)
+                horizontalLineTo(9f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 10f, 3.17f)
+                verticalLineTo(3f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 14f, 3f)
+                verticalLineTo(3.09f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 15f, 4.6f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 16.82f, 4.27f)
+                lineTo(16.88f, 4.21f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 19.71f, 7.04f)
+                lineTo(19.65f, 7.1f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 19.32f, 8.92f)
+                verticalLineTo(9f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 20.83f, 10f)
+                horizontalLineTo(21f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 21f, 14f)
+                horizontalLineTo(20.91f)
+                arcTo(1.65f, 1.65f, 0f, isMoreThanHalf = false, isPositiveArc = false, 19.4f, 15f)
+                close()
+            }
+        }
+    }
+
+    val Back: ImageVector by lazy {
+        strokeIcon("PlainBack") {
+            strokePath {
+                moveTo(19f, 12f)
+                horizontalLineTo(5f)
+                moveTo(12f, 19f)
+                lineTo(5f, 12f)
+                lineTo(12f, 5f)
+            }
+        }
+    }
+
+    val Reset: ImageVector by lazy {
+        strokeIcon("PlainReset") {
+            strokePath {
+                moveTo(3f, 12f)
+                arcTo(9f, 9f, 0f, isMoreThanHalf = true, isPositiveArc = true, 5.64f, 5.64f)
+                lineTo(3f, 8f)
+                moveTo(3f, 3f)
+                verticalLineTo(8f)
+                horizontalLineTo(8f)
+            }
+        }
+    }
 }

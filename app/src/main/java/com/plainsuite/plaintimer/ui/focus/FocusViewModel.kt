@@ -24,6 +24,7 @@ data class FocusUiState(
     val status: TimerStatus = TimerStatus.Idle,
     val phase: TimerPhase = TimerPhase.Focus,
     val isDarkTheme: Boolean = true,
+    val isManualMode: Boolean = false,
     val showIdleHint: Boolean = true,
     val showDurationPicker: Boolean = false,
 )
@@ -48,7 +49,8 @@ class FocusViewModel(
             status = timer.status,
             phase = timer.phase,
             isDarkTheme = settings.isDarkTheme,
-            showIdleHint = timer.status == TimerStatus.Idle,
+            isManualMode = settings.manualMode,
+            showIdleHint = !settings.manualMode && timer.status == TimerStatus.Idle,
             showDurationPicker = pickerOpen && (timer.status == TimerStatus.Idle || timer.status == TimerStatus.Completed),
         )
     }.stateIn(
@@ -78,6 +80,10 @@ class FocusViewModel(
     fun applyDuration(seconds: Int) {
         timerCoordinator.updateDuration(seconds)
         showPicker.value = false
+    }
+
+    fun toggleManualPlayPause() {
+        timerCoordinator.toggleManualPlayPause()
     }
 
     fun resumeFocus() {

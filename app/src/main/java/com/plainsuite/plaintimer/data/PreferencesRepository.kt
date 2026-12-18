@@ -18,6 +18,8 @@ private val Context.plainDataStore: DataStore<Preferences> by preferencesDataSto
 data class PlainTimerSettings(
     val isDarkTheme: Boolean = true,
     val durationSeconds: Int = 25 * 60,
+    val manualMode: Boolean = false,
+    val startFeedbackEnabled: Boolean = true,
     val syncWithTimer: Boolean = true,
     val ambientEnabled: Map<AmbientChannel, Boolean> = mapOf(
         AmbientChannel.RAIN to true,
@@ -40,6 +42,8 @@ class PreferencesRepository(private val context: Context) {
     private object Keys {
         val IS_DARK_THEME = booleanPreferencesKey("is_dark_theme")
         val DURATION_SECONDS = intPreferencesKey("duration_seconds")
+        val MANUAL_MODE = booleanPreferencesKey("manual_mode")
+        val START_FEEDBACK_ENABLED = booleanPreferencesKey("start_feedback_enabled")
         val SYNC_WITH_TIMER = booleanPreferencesKey("sync_with_timer")
         val YOUTUBE_URL = stringPreferencesKey("youtube_url")
         val YOUTUBE_VOLUME = floatPreferencesKey("youtube_volume")
@@ -56,6 +60,8 @@ class PreferencesRepository(private val context: Context) {
         PlainTimerSettings(
             isDarkTheme = prefs[Keys.IS_DARK_THEME] ?: defaults.isDarkTheme,
             durationSeconds = (prefs[Keys.DURATION_SECONDS] ?: defaults.durationSeconds).coerceAtLeast(1),
+            manualMode = prefs[Keys.MANUAL_MODE] ?: defaults.manualMode,
+            startFeedbackEnabled = prefs[Keys.START_FEEDBACK_ENABLED] ?: defaults.startFeedbackEnabled,
             syncWithTimer = prefs[Keys.SYNC_WITH_TIMER] ?: defaults.syncWithTimer,
             ambientEnabled = AmbientChannel.entries.associateWith { ch ->
                 prefs[Keys.ambientEnabled(ch)] ?: (defaults.ambientEnabled[ch] ?: false)
@@ -74,6 +80,14 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setDurationSeconds(seconds: Int) {
         context.plainDataStore.edit { it[Keys.DURATION_SECONDS] = seconds.coerceAtLeast(1) }
+    }
+
+    suspend fun setManualMode(enabled: Boolean) {
+        context.plainDataStore.edit { it[Keys.MANUAL_MODE] = enabled }
+    }
+
+    suspend fun setStartFeedbackEnabled(enabled: Boolean) {
+        context.plainDataStore.edit { it[Keys.START_FEEDBACK_ENABLED] = enabled }
     }
 
     suspend fun setSyncWithTimer(sync: Boolean) {

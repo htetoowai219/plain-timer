@@ -19,7 +19,8 @@ object FaceDownClassifier {
     private const val FACE_DOWN_Z_THRESHOLD = -8.0f
     private const val HORIZONTAL_TILT_TOLERANCE = 3.5f
     private const val FACE_UP_Z_THRESHOLD = -3.5f
-    private const val PROXIMITY_FAR_Z_THRESHOLD = -7.0f
+    private const val PROXIMITY_ASSIST_Z_THRESHOLD = -7.5f
+    private const val PROXIMITY_ASSIST_TILT_TOLERANCE = 4.2f
 
     fun classify(
         accelX: Float,
@@ -29,18 +30,18 @@ object FaceDownClassifier {
         isProximityNear: Boolean,
     ): RawOrientation {
         val isFlatFaceDown = accelZ <= FACE_DOWN_Z_THRESHOLD &&
-            abs(accelX) <= HORIZONTAL_TILT_TOLERANCE &&
-            abs(accelY) <= HORIZONTAL_TILT_TOLERANCE
-        val proximityConfirmed = !hasProximitySensor || isProximityNear
+            abs(accelX) < HORIZONTAL_TILT_TOLERANCE &&
+            abs(accelY) < HORIZONTAL_TILT_TOLERANCE
+        val isProximityAssistedFaceDown = hasProximitySensor && isProximityNear &&
+            accelZ <= PROXIMITY_ASSIST_Z_THRESHOLD &&
+            abs(accelX) < PROXIMITY_ASSIST_TILT_TOLERANCE &&
+            abs(accelY) < PROXIMITY_ASSIST_TILT_TOLERANCE
 
-        if (isFlatFaceDown && proximityConfirmed) {
+        if (isFlatFaceDown || isProximityAssistedFaceDown) {
             return RawOrientation.FaceDown
         }
 
-        val isLiftedOrFaceUp = accelZ > FACE_UP_Z_THRESHOLD ||
-            (hasProximitySensor && !isProximityNear && accelZ > PROXIMITY_FAR_Z_THRESHOLD)
-
-        return if (isLiftedOrFaceUp) RawOrientation.FaceUp else RawOrientation.Tilted
+        return if (accelZ > FACE_UP_Z_THRESHOLD) RawOrientation.FaceUp else RawOrientation.Tilted
     }
 }
 
@@ -118,7 +119,7 @@ class FaceDownDebouncer(
     }
 
     companion object {
-        const val DEFAULT_FACE_DOWN_DEBOUNCE_MS = 1500L
+        const val DEFAULT_FACE_DOWN_DEBOUNCE_MS = 1200L
         const val DEFAULT_FACE_UP_GUARD_MS = 250L
     }
 }

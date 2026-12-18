@@ -64,9 +64,11 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         val app = application as PlainTimerApplication
         val status = app.timerCoordinator.timerState.value.status
-        // Keep sensors alive while a session is active or paused by flip-up so flipping
-        // face-up / face-down continues working even when the screen turns off.
-        if (status == TimerStatus.Idle || status == TimerStatus.Completed) {
+        val keepSensorsAlive = !app.timerCoordinator.isManualMode &&
+            (status == TimerStatus.Running || status == TimerStatus.PausedByFlipUp)
+        // Keep sensors alive while a face-down session is active or paused by flip-up so
+        // flipping face-up / face-down continues working even when the screen turns off.
+        if (!keepSensorsAlive) {
             app.sensorEngine.stopMonitoring()
         }
     }

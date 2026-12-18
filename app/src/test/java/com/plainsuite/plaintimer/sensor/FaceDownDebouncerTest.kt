@@ -18,7 +18,7 @@ class FaceDownDebouncerTest {
     }
 
     @Test
-    fun `classifier requires proximity near when sensor exists`() {
+    fun `classifier detects flat face down even when proximity reports far`() {
         val raw = FaceDownClassifier.classify(
             accelX = 0.0f,
             accelY = 0.0f,
@@ -26,16 +26,40 @@ class FaceDownDebouncerTest {
             hasProximitySensor = true,
             isProximityNear = false,
         )
+        assertEquals(RawOrientation.FaceDown, raw)
+    }
+
+    @Test
+    fun `classifier returns tilted at horizontal tilt boundary without proximity near`() {
+        val raw = FaceDownClassifier.classify(
+            accelX = 3.5f,
+            accelY = 0.0f,
+            accelZ = -9.0f,
+            hasProximitySensor = true,
+            isProximityNear = false,
+        )
         assertEquals(RawOrientation.Tilted, raw)
     }
 
     @Test
-    fun `debouncer requires full 1500ms before confirming face down`() {
-        val debouncer = FaceDownDebouncer(faceDownDebounceMs = 1500L, faceUpGuardMs = 250L)
+    fun `classifier uses proximity as optional assist for slight tilt`() {
+        val raw = FaceDownClassifier.classify(
+            accelX = 3.8f,
+            accelY = 0.0f,
+            accelZ = -7.6f,
+            hasProximitySensor = true,
+            isProximityNear = true,
+        )
+        assertEquals(RawOrientation.FaceDown, raw)
+    }
+
+    @Test
+    fun `debouncer requires full default 1200ms before confirming face down`() {
+        val debouncer = FaceDownDebouncer()
 
         assertEquals(FaceDownState.Unknown, debouncer.onSample(RawOrientation.FaceDown, 1000L))
-        assertEquals(FaceDownState.Unknown, debouncer.onSample(RawOrientation.FaceDown, 2499L))
-        assertEquals(FaceDownState.FaceDown, debouncer.onSample(RawOrientation.FaceDown, 2500L))
+        assertEquals(FaceDownState.Unknown, debouncer.onSample(RawOrientation.FaceDown, 2199L))
+        assertEquals(FaceDownState.FaceDown, debouncer.onSample(RawOrientation.FaceDown, 2200L))
     }
 
     @Test

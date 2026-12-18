@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,9 +49,12 @@ import com.plainsuite.plaintimer.ui.theme.PlainTheme
 fun FocusScreen(
     uiState: FocusUiState,
     onToggleTheme: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenDurationPicker: () -> Unit,
     onCloseDurationPicker: () -> Unit,
     onApplyDuration: (Int) -> Unit,
+    onToggleManualPlayPause: () -> Unit,
+    onResetSession: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = PlainTheme.colors
@@ -83,21 +87,43 @@ fun FocusScreen(
         ) {
             PlainLogoMark(size = 28.dp)
 
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(PlainRadius.md)
-                    .background(colors.surface)
-                    .border(PlainSpacing.hairline, colors.border, PlainRadius.md)
-                    .clickable(onClick = onToggleTheme),
-                contentAlignment = Alignment.Center,
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = if (uiState.isDarkTheme) PlainIcons.Sun else PlainIcons.Moon,
-                    contentDescription = "Toggle light or dark theme",
-                    tint = colors.mutedText,
-                    modifier = Modifier.size(20.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(PlainRadius.md)
+                        .background(colors.surface)
+                        .border(PlainSpacing.hairline, colors.border, PlainRadius.md)
+                        .clickable(role = Role.Button, onClick = onToggleTheme),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (uiState.isDarkTheme) PlainIcons.Sun else PlainIcons.Moon,
+                        contentDescription = "Toggle light or dark theme",
+                        tint = colors.mutedText,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(PlainRadius.md)
+                        .background(colors.surface)
+                        .border(PlainSpacing.hairline, colors.border, PlainRadius.md)
+                        .clickable(role = Role.Button, onClick = onOpenSettings),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = PlainIcons.Settings,
+                        contentDescription = "Settings",
+                        tint = colors.mutedText,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
 
@@ -161,13 +187,21 @@ fun FocusScreen(
 
             Spacer(modifier = Modifier.height(PlainSpacing.gutterLg))
 
-            // Quiet idle hint shown only while idle before a session starts
-            Text(
-                text = if (uiState.showIdleHint) "Place phone face down to start" else "",
-                style = PlainTheme.typography.bodyMd,
-                color = colors.mutedText,
-                textAlign = TextAlign.Center,
-            )
+            if (uiState.isManualMode) {
+                ManualTimerControls(
+                    status = uiState.status,
+                    onTogglePlayPause = onToggleManualPlayPause,
+                    onReset = onResetSession,
+                )
+            } else {
+                // Quiet idle hint shown only while idle before a session starts
+                Text(
+                    text = if (uiState.showIdleHint) "Place phone face down to start" else "",
+                    style = PlainTheme.typography.bodyMd,
+                    color = colors.mutedText,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
 
         // Bottom Duration Pill
@@ -206,5 +240,85 @@ fun FocusScreen(
             onApply = onApplyDuration,
             onDismiss = onCloseDurationPicker,
         )
+    }
+}
+
+@Composable
+private fun ManualTimerControls(
+    status: TimerStatus,
+    onTogglePlayPause: () -> Unit,
+    onReset: () -> Unit,
+) {
+    val colors = PlainTheme.colors
+    val isRunning = status == TimerStatus.Running
+    val isPaused = status == TimerStatus.Paused || status == TimerStatus.PausedByFlipUp
+    val showReset = isRunning || isPaused
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val primaryModifier = Modifier
+            .height(44.dp)
+            .clip(PlainRadius.md)
+            .then(
+                if (isRunning) {
+                    Modifier
+                        .background(colors.surface)
+                        .border(PlainSpacing.hairline, colors.border, PlainRadius.md)
+                } else {
+                    Modifier.background(colors.actionSolid)
+                },
+            )
+            .clickable(role = Role.Button, onClick = onTogglePlayPause)
+            .padding(horizontal = 20.dp)
+
+        Row(
+            modifier = primaryModifier,
+            horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = if (isRunning) PlainIcons.Pause else PlainIcons.Play,
+                contentDescription = null,
+                tint = if (isRunning) colors.onSurface else colors.onActionSolid,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                text = when {
+                    isRunning -> "Pause"
+                    isPaused -> "Resume"
+                    else -> "Start"
+                },
+                style = PlainTheme.typography.labelMd,
+                color = if (isRunning) colors.onSurface else colors.onActionSolid,
+            )
+        }
+
+        if (showReset) {
+            Row(
+                modifier = Modifier
+                    .height(44.dp)
+                    .clip(PlainRadius.md)
+                    .background(colors.surface)
+                    .border(PlainSpacing.hairline, colors.border, PlainRadius.md)
+                    .clickable(role = Role.Button, onClick = onReset)
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = PlainIcons.Reset,
+                    contentDescription = null,
+                    tint = colors.mutedText,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = "Reset",
+                    style = PlainTheme.typography.labelMd,
+                    color = colors.mutedText,
+                )
+            }
+        }
     }
 }
