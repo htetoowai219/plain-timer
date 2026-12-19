@@ -10,12 +10,14 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.plainsuite.plaintimer.data.PlainTimerSettings
+import com.plainsuite.plaintimer.data.ThemeMode
 import com.plainsuite.plaintimer.timer.TimerStatus
 import com.plainsuite.plaintimer.ui.PlainTimerApp
 import com.plainsuite.plaintimer.ui.theme.PlainTheme
@@ -38,9 +40,15 @@ class MainActivity : ComponentActivity() {
             val settings by app.preferencesRepository.settings.collectAsStateWithLifecycle(
                 initialValue = PlainTimerSettings(),
             )
+            val systemDark = isSystemInDarkTheme()
+            val resolvedDark = when (settings.themeMode) {
+                ThemeMode.SYSTEM -> systemDark
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
 
-            LaunchedEffect(settings.isDarkTheme) {
-                val style = if (settings.isDarkTheme) {
+            LaunchedEffect(resolvedDark) {
+                val style = if (resolvedDark) {
                     SystemBarStyle.dark(Color.TRANSPARENT)
                 } else {
                     SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -48,7 +56,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
 
-            PlainTheme(darkTheme = settings.isDarkTheme) {
+            PlainTheme(themeMode = settings.themeMode) {
                 PlainTimerApp(app = app)
             }
         }

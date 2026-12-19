@@ -1,11 +1,14 @@
 package com.plainsuite.plaintimer.audio
 
+import android.annotation.SuppressLint
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.CoroutineScope
@@ -15,51 +18,70 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.File
 
 class AmbientMixerEngine(private val context: Context) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val players = mutableMapOf<AmbientChannel, ExoPlayer>()
-    private val enabledState = AmbientChannel.entries.associateWith { it == AmbientChannel.RAIN }.toMutableMap()
-    private val channelVolumes = AmbientChannel.entries.associateWith {
-        when (it) {
-            AmbientChannel.RAIN -> 0.65f
-            AmbientChannel.BROWN_NOISE -> 0.40f
-            AmbientChannel.CAFE -> 0.30f
-            AmbientChannel.WIND -> 0.50f
-        }
-    }.toMutableMap()
+    private val players = mutableMapOf<String, ExoPlayer>()
+    private val tracksById = mutableMapOf<String, AmbientTrack>()
 
     private var masterGain: Float = 1f
     private var isAllowedToPlay: Boolean = true
     private var fadeJob: Job? = null
 
-    fun applyConfig(
-        enabled: Map<AmbientChannel, Boolean>,
-        volumes: Map<AmbientChannel, Float>,
-    ) {
-        AmbientChannel.entries.forEach { channel ->
-            enabledState[channel] = enabled[channel] ?: false
-            channelVolumes[channel] = (volumes[channel] ?: 0.5f).coerceIn(0f, 1f)
-            syncChannelPlayback(channel)
+    @SuppressLint("DiscouragedApi")
+    fun resolveBuiltInRainResId(): Int {
+        return context.resources.getIdentifier(
+            AmbientTrack.BUILTIN_RAIN_RAW_NAME,
+            "raw",
+            context.packageName,
+        )
+    }
+
+    fun hasBuiltInRain(): Boolean = resolveBuiltInRainResId() != 0
+
+    fun applyTracks(tracks: List<AmbientTrack>) {
+        val incomingIds = tracks.mapTo(mutableSetOf()) { it.id }
+
+        // Release players for removed tracks
+        val removedIds = tracksById.keys.filterNot { it in incomingIds }
+        removedIds.forEach { removeTrack(it) }
+
+        tracks.forEach { track ->
+            tracksById[track.id] = track.copy(volume = track.volume.coerceIn(0f, 1f))
+            syncTrackPlayback(track.id)
         }
     }
 
-    fun setChannelEnabled(channel: AmbientChannel, enabled: Boolean) {
-        enabledState[channel] = enabled
-        syncChannelPlayback(channel)
+    fun setTrackEnabled(trackId: String, enabled: Boolean) {
+        val current = tracksById[trackId] ?: return
+        tracksById[trackId] = current.copy(enabled = enabled)
+        syncTrackPlayback(trackId)
     }
 
-    fun setChannelVolume(channel: AmbientChannel, volume: Float) {
-        channelVolumes[channel] = volume.coerceIn(0f, 1f)
-        players[channel]?.volume = effectiveVolume(channel)
+    fun setTrackVolume(trackId: String, volume: Float) {
+        val current = tracksById[trackId] ?: return
+        val clamped = volume.coerceIn(0f, 1f)
+        tracksById[trackId] = current.copy(volume = clamped)
+        players[trackId]?.volume = effectiveVolume(trackId)
+    }
+
+    fun removeTrack(trackId: String) {
+        tracksById.remove(trackId)
+        players.remove(trackId)?.let { player ->
+            runCatching {
+                player.stop()
+                player.release()
+            }
+        }
     }
 
     fun setPlaybackActive(active: Boolean, fadeDurationMs: Long = 280L) {
         fadeJob?.cancel()
         if (active) {
             isAllowedToPlay = true
-            AmbientChannel.entries.forEach { syncChannelPlayback(it) }
+            tracksById.keys.forEach { syncTrackPlayback(it) }
             fadeMasterGain(from = masterGain, to = 1f, durationMs = fadeDurationMs)
         } else {
             fadeJob = scope.launch {
@@ -94,54 +116,95 @@ class AmbientMixerEngine(private val context: Context) {
         }
     }
 
-    private fun syncChannelPlayback(channel: AmbientChannel) {
-        val shouldPlay = (enabledState[channel] == true) && isAllowedToPlay
+    private fun syncTrackPlayback(trackId: String) {
+        val track = tracksById[trackId] ?: return
+        val shouldPlay = track.enabled && isAllowedToPlay
         if (shouldPlay) {
-            val player = players.getOrPut(channel) { createPlayer(channel) }
-            player.volume = effectiveVolume(channel)
+            val player = players[trackId] ?: createPlayer(track)?.also { created ->
+                players[trackId] = created
+            } ?: return
+            player.volume = effectiveVolume(trackId)
             if (!player.isPlaying) {
                 player.prepare()
                 player.play()
             }
         } else {
-            players[channel]?.pause()
+            players[trackId]?.pause()
         }
     }
 
     private fun applyMasterGainToPlayers() {
-        players.forEach { (channel, player) ->
-            player.volume = effectiveVolume(channel)
+        players.forEach { (trackId, player) ->
+            player.volume = effectiveVolume(trackId)
         }
     }
 
-    private fun effectiveVolume(channel: AmbientChannel): Float {
-        return ((channelVolumes[channel] ?: 0.5f) * masterGain).coerceIn(0f, 1f)
+    private fun effectiveVolume(trackId: String): Float {
+        val vol = tracksById[trackId]?.volume ?: AmbientTrack.DEFAULT_VOLUME
+        return (vol * masterGain).coerceIn(0f, 1f)
     }
 
-    private fun createPlayer(channel: AmbientChannel): ExoPlayer {
-        val audioAttributes = AudioAttributes.Builder()
-            .setUsage(C.USAGE_MEDIA)
-            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-            .build()
-        val uri = Uri.Builder()
-            .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
-            .authority(context.packageName)
-            .appendPath(channel.rawResId.toString())
-            .build()
-
-        return ExoPlayer.Builder(context)
-            .setAudioAttributes(audioAttributes, false)
-            .build()
-            .apply {
-                repeatMode = Player.REPEAT_MODE_ONE
-                setMediaItem(MediaItem.fromUri(uri))
-                volume = effectiveVolume(channel)
+    private fun resolveTrackUri(track: AmbientTrack): Uri? {
+        return if (track.isBuiltIn) {
+            val resId = resolveBuiltInRainResId()
+            if (resId == 0) {
+                Log.w(TAG, "Built-in raw resource '${AmbientTrack.BUILTIN_RAIN_RAW_NAME}' not found in res/raw/")
+                null
+            } else {
+                Uri.Builder()
+                    .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
+                    .authority(context.packageName)
+                    .appendPath(resId.toString())
+                    .build()
             }
+        } else {
+            val path = track.filePath ?: return null
+            val file = File(path)
+            if (!file.exists() || !file.isFile) {
+                Log.w(TAG, "Custom ambient audio file missing: $path")
+                null
+            } else {
+                Uri.fromFile(file)
+            }
+        }
+    }
+
+    private fun createPlayer(track: AmbientTrack): ExoPlayer? {
+        val uri = resolveTrackUri(track) ?: return null
+        return runCatching {
+            val audioAttributes = AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                .build()
+
+            ExoPlayer.Builder(context)
+                .setAudioAttributes(audioAttributes, false)
+                .build()
+                .apply {
+                    repeatMode = Player.REPEAT_MODE_ONE
+                    addListener(object : Player.Listener {
+                        override fun onPlayerError(error: PlaybackException) {
+                            Log.w(TAG, "Ambient playback error for '${track.title}': ${error.message}")
+                        }
+                    })
+                    setMediaItem(MediaItem.fromUri(uri))
+                    volume = effectiveVolume(track.id)
+                }
+        }.onFailure { err ->
+            Log.w(TAG, "Failed to create ExoPlayer for '${track.title}'", err)
+        }.getOrNull()
     }
 
     fun release() {
         fadeJob?.cancel()
-        players.values.forEach { it.release() }
+        players.values.forEach {
+            runCatching { it.release() }
+        }
         players.clear()
+        tracksById.clear()
+    }
+
+    private companion object {
+        const val TAG = "AmbientMixerEngine"
     }
 }

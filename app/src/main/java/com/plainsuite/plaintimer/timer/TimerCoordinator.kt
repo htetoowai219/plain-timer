@@ -150,8 +150,13 @@ class TimerCoordinator(
         )
     }
 
+    fun previewDuration(seconds: Int) {
+        val safe = seconds.coerceIn(1, DialMath.MAX_DURATION_SECONDS)
+        TimerServiceBridge.setIdleDuration(safe)
+    }
+
     fun updateDuration(seconds: Int) {
-        val safe = seconds.coerceAtLeast(1)
+        val safe = seconds.coerceIn(1, DialMath.MAX_DURATION_SECONDS)
         scope.launch {
             preferencesRepository.setDurationSeconds(safe)
         }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.plainsuite.plaintimer.data.PreferencesRepository
+import com.plainsuite.plaintimer.data.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class SettingsUiState(
-    val isDarkTheme: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val manualMode: Boolean = false,
     val startFeedbackEnabled: Boolean = true,
 )
@@ -23,7 +24,7 @@ class SettingsViewModel(
     val uiState: StateFlow<SettingsUiState> = preferencesRepository.settings
         .map { settings ->
             SettingsUiState(
-                isDarkTheme = settings.isDarkTheme,
+                themeMode = settings.themeMode,
                 manualMode = settings.manualMode,
                 startFeedbackEnabled = settings.startFeedbackEnabled,
             )
@@ -34,9 +35,9 @@ class SettingsViewModel(
             initialValue = SettingsUiState(),
         )
 
-    fun setDarkTheme(isDark: Boolean) {
+    fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch {
-            preferencesRepository.setDarkTheme(isDark)
+            preferencesRepository.setThemeMode(mode)
         }
     }
 

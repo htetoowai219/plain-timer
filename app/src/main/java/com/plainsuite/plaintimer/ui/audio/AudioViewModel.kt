@@ -1,9 +1,10 @@
 package com.plainsuite.plaintimer.ui.audio
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.plainsuite.plaintimer.audio.AmbientChannel
+import com.plainsuite.plaintimer.audio.AmbientTrack
 import com.plainsuite.plaintimer.audio.DualTrackAudioController
 import com.plainsuite.plaintimer.audio.YouTubePlayerState
 import com.plainsuite.plaintimer.data.PreferencesRepository
@@ -12,26 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-data class AmbientCardUi(
-    val channel: AmbientChannel,
-    val enabled: Boolean,
-    val volume: Float,
-)
-
 data class AudioUiState(
     val syncWithTimer: Boolean = true,
-    val ambientCards: List<AmbientCardUi> = AmbientChannel.entries.map { ch ->
-        AmbientCardUi(
-            channel = ch,
-            enabled = ch == AmbientChannel.RAIN,
-            volume = when (ch) {
-                AmbientChannel.RAIN -> 0.65f
-                AmbientChannel.BROWN_NOISE -> 0.40f
-                AmbientChannel.CAFE -> 0.30f
-                AmbientChannel.WIND -> 0.50f
-            },
-        )
-    },
+    val ambientTracks: List<AmbientTrack> = listOf(AmbientTrack.builtInRain()),
+    val ambientError: String? = null,
     val youtube: YouTubePlayerState = YouTubePlayerState(),
 )
 
@@ -43,16 +28,15 @@ class AudioViewModel(
     val uiState: StateFlow<AudioUiState> = combine(
         preferencesRepository.settings,
         audioController.youtubeState,
-    ) { settings, yt ->
+        audioController.ambientError,
+    ) { settings, yt, ambientErr ->
+        val tracks = settings.ambientTracks.map { track ->
+            track.copy(isMissing = !audioController.isTrackFileAvailable(track))
+        }
         AudioUiState(
             syncWithTimer = settings.syncWithTimer,
-            ambientCards = AmbientChannel.entries.map { ch ->
-                AmbientCardUi(
-                    channel = ch,
-                    enabled = settings.ambientEnabled[ch] ?: false,
-                    volume = settings.ambientVolumes[ch] ?: 0.5f,
-                )
-            },
+            ambientTracks = tracks,
+            ambientError = ambientErr,
             youtube = yt,
         )
     }.stateIn(
@@ -65,13 +49,29 @@ class AudioViewModel(
         audioController.setSyncWithTimer(enabled)
     }
 
-    fun toggleAmbientChannel(channel: AmbientChannel) {
-        val current = uiState.value.ambientCards.firstOrNull { it.channel == channel }?.enabled ?: false
-        audioController.setAmbientEnabled(channel, !current)
+    fun toggleAmbientTrack(trackId: String) {
+        val current = uiState.value.ambientTracks.firstOrNull { it.id == trackId }?.enabled ?: false
+        audioController.setAmbientEnabled(trackId, !current)
     }
 
-    fun setAmbientVolume(channel: AmbientChannel, volume: Float) {
-        audioController.setAmbientVolume(channel, volume)
+    fun setAmbientVolume(trackId: String, volume: Float) {
+        audioController.setAmbientVolume(trackId, volume)
+    }
+
+    fun importAmbientTrack(uri: Uri) {
+        audioController.importAmbientTrack(uri)
+    }
+
+    fun renameAmbientTrack(trackId: String, newTitle: String) {
+        audioController.renameAmbientTrack(trackId, newTitle)
+    }
+
+    fun deleteAmbientTrack(trackId: String) {
+        audioController.deleteAmbientTrack(trackId)
+    }
+
+    fun clearAmbientError() {
+        audioController.clearAmbientError()
     }
 
     fun updateYoutubeUrl(url: String) {

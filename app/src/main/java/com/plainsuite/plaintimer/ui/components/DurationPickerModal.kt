@@ -47,12 +47,12 @@ fun DurationPickerModal(
     onDismiss: () -> Unit,
 ) {
     val colors = PlainTheme.colors
-    val safeInitial = initialDurationSeconds.coerceIn(5, 2 * 3600 + 59 * 60 + 59)
+    val safeInitial = initialDurationSeconds.coerceIn(5, 3 * 3600)
     var selectedHours by remember { mutableIntStateOf(safeInitial / 3600) }
     var selectedMinutes by remember { mutableIntStateOf((safeInitial % 3600) / 60) }
     var selectedSeconds by remember { mutableIntStateOf(safeInitial % 60) }
 
-    val totalSelected = selectedHours * 3600 + selectedMinutes * 60 + selectedSeconds
+    val totalSelected = (selectedHours * 3600 + selectedMinutes * 60 + selectedSeconds).coerceAtMost(3 * 3600)
     val canApply = totalSelected > 0
 
     Dialog(
@@ -164,7 +164,7 @@ fun DurationPickerModal(
                             horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm),
                         ) {
                             WheelColumn(
-                                maxValue = 2,
+                                maxValue = 3,
                                 initialValue = selectedHours,
                                 onValueChanged = { selectedHours = it },
                                 modifier = Modifier.weight(1f),

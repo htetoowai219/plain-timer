@@ -310,4 +310,71 @@ object PlainIcons {
             }
         }
     }
+
+    val Plus: ImageVector by lazy {
+        strokeIcon("PlainPlus") {
+            strokePath {
+                moveTo(12f, 5f); verticalLineTo(19f)
+                moveTo(5f, 12f); horizontalLineTo(19f)
+            }
+        }
+    }
+
+    val Trash: ImageVector by lazy {
+        strokeIcon("PlainTrash") {
+            strokePath {
+                moveTo(3f, 6f); horizontalLineTo(21f)
+                moveTo(8f, 6f); verticalLineTo(4f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 10f, 2f)
+                horizontalLineTo(14f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 16f, 4f)
+                verticalLineTo(6f)
+                moveTo(19f, 6f); lineTo(18f, 20f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 16f, 22f)
+                horizontalLineTo(8f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 6f, 20f)
+                lineTo(5f, 6f)
+            }
+        }
+    }
+
+    val Edit: ImageVector by lazy {
+        strokeIcon("PlainEdit") {
+            strokePath {
+                moveTo(12f, 20f); horizontalLineTo(21f)
+                moveTo(16.5f, 3.5f)
+                arcTo(2.12f, 2.12f, 0f, isMoreThanHalf = false, isPositiveArc = true, 19.5f, 6.5f)
+                lineTo(7f, 19f)
+                lineTo(3f, 20f)
+                lineTo(4f, 16f)
+                close()
+            }
+        }
+    }
+
+    val ExternalLink: ImageVector by lazy {
+        strokeIcon("PlainExternalLink") {
+            strokePath {
+                moveTo(15f, 3f); horizontalLineTo(21f); verticalLineTo(9f)
+                moveTo(10f, 14f); lineTo(21f, 3f)
+                moveTo(18f, 13f); verticalLineTo(19f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 16f, 21f)
+                horizontalLineTo(5f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 3f, 19f)
+                verticalLineTo(8f)
+                arcTo(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 5f, 6f)
+                horizontalLineTo(11f)
+            }
+        }
+    }
+
+    val MusicNote: ImageVector by lazy {
+        strokeIcon("PlainMusicNote") {
+            strokePath {
+                moveTo(9f, 18f); verticalLineTo(5f); lineTo(21f, 3f); verticalLineTo(16f)
+                circlePath(6f, 18f, 3f)
+                circlePath(18f, 16f, 3f)
+            }
+        }
+    }
 }

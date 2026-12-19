@@ -3,8 +3,8 @@ package com.plainsuite.plaintimer.ui.focus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.plainsuite.plaintimer.data.PlainTimerSettings
 import com.plainsuite.plaintimer.data.PreferencesRepository
+import com.plainsuite.plaintimer.data.ThemeMode
 import com.plainsuite.plaintimer.timer.DurationFormatter
 import com.plainsuite.plaintimer.timer.TimerCoordinator
 import com.plainsuite.plaintimer.timer.TimerPhase
@@ -20,10 +20,11 @@ data class FocusUiState(
     val formattedClock: String = "00:25:00",
     val durationPillLabel: String = "25 min",
     val totalDurationSeconds: Int = 25 * 60,
+    val remainingMillis: Long = 25 * 60 * 1000L,
     val progress: Float = 1f,
     val status: TimerStatus = TimerStatus.Idle,
     val phase: TimerPhase = TimerPhase.Focus,
-    val isDarkTheme: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val isManualMode: Boolean = false,
     val showIdleHint: Boolean = true,
     val showDurationPicker: Boolean = false,
@@ -45,10 +46,11 @@ class FocusViewModel(
             formattedClock = DurationFormatter.formatClock(timer.remainingMillis),
             durationPillLabel = DurationFormatter.formatPillLabel(timer.totalDurationSeconds),
             totalDurationSeconds = timer.totalDurationSeconds,
+            remainingMillis = timer.remainingMillis,
             progress = timer.progress,
             status = timer.status,
             phase = timer.phase,
-            isDarkTheme = settings.isDarkTheme,
+            themeMode = settings.themeMode,
             isManualMode = settings.manualMode,
             showIdleHint = !settings.manualMode && timer.status == TimerStatus.Idle,
             showDurationPicker = pickerOpen && (timer.status == TimerStatus.Idle || timer.status == TimerStatus.Completed),
@@ -59,10 +61,10 @@ class FocusViewModel(
         initialValue = FocusUiState(),
     )
 
-    fun toggleTheme() {
-        val nextDark = !uiState.value.isDarkTheme
+    fun toggleTheme(currentlyDark: Boolean) {
+        val nextMode = if (currentlyDark) ThemeMode.LIGHT else ThemeMode.DARK
         viewModelScope.launch {
-            preferencesRepository.setDarkTheme(nextDark)
+            preferencesRepository.setThemeMode(nextMode)
         }
     }
 
@@ -75,6 +77,10 @@ class FocusViewModel(
 
     fun closeDurationPicker() {
         showPicker.value = false
+    }
+
+    fun previewDuration(seconds: Int) {
+        timerCoordinator.previewDuration(seconds)
     }
 
     fun applyDuration(seconds: Int) {

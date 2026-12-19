@@ -101,6 +101,7 @@ fun PlainTimerApp(app: PlainTimerApplication) {
                         },
                         onOpenDurationPicker = focusViewModel::openDurationPicker,
                         onCloseDurationPicker = focusViewModel::closeDurationPicker,
+                        onPreviewDuration = focusViewModel::previewDuration,
                         onApplyDuration = focusViewModel::applyDuration,
                         onToggleManualPlayPause = focusViewModel::toggleManualPlayPause,
                         onResetSession = focusViewModel::endSession,
@@ -111,8 +112,11 @@ fun PlainTimerApp(app: PlainTimerApplication) {
                     AudioScreen(
                         uiState = audioState,
                         onToggleSync = audioViewModel::toggleSyncWithTimer,
-                        onToggleAmbient = audioViewModel::toggleAmbientChannel,
+                        onToggleAmbient = audioViewModel::toggleAmbientTrack,
                         onAmbientVolumeChange = audioViewModel::setAmbientVolume,
+                        onImportAmbient = audioViewModel::importAmbientTrack,
+                        onRenameAmbient = audioViewModel::renameAmbientTrack,
+                        onDeleteAmbient = audioViewModel::deleteAmbientTrack,
                         onYoutubeUrlChange = audioViewModel::updateYoutubeUrl,
                         onLoadYoutubeUrl = audioViewModel::loadYoutubeUrl,
                         onPreviousTrack = audioViewModel::previousYoutubeTrack,
@@ -126,7 +130,7 @@ fun PlainTimerApp(app: PlainTimerApplication) {
                     SettingsScreen(
                         uiState = settingsState,
                         onNavigateBack = { navController.popBackStack() },
-                        onSetDarkTheme = settingsViewModel::setDarkTheme,
+                        onSetThemeMode = settingsViewModel::setThemeMode,
                         onSetManualMode = settingsViewModel::setManualMode,
                         onSetStartFeedbackEnabled = settingsViewModel::setStartFeedbackEnabled,
                     )

@@ -23,7 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.plainsuite.plaintimer.data.ThemeMode
 import com.plainsuite.plaintimer.ui.components.PlainIconButton
 import com.plainsuite.plaintimer.ui.components.PlainLogoMark
 import com.plainsuite.plaintimer.ui.components.PlainSwitch
@@ -37,7 +39,7 @@ import com.plainsuite.plaintimer.ui.theme.PlainTheme
 fun SettingsScreen(
     uiState: SettingsUiState,
     onNavigateBack: () -> Unit,
-    onSetDarkTheme: (Boolean) -> Unit,
+    onSetThemeMode: (ThemeMode) -> Unit,
     onSetManualMode: (Boolean) -> Unit,
     onSetStartFeedbackEnabled: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -91,7 +93,7 @@ fun SettingsScreen(
                         color = colors.onSurface,
                     )
                     Text(
-                        text = "v0.1.0 · Plain Suite",
+                        text = "v0.1.1 · Plain Suite",
                         style = typography.monoSm,
                         color = colors.mutedText,
                     )
@@ -100,7 +102,7 @@ fun SettingsScreen(
 
             // Preferences Section
             Column(verticalArrangement = Arrangement.spacedBy(PlainSpacing.gutterSm)) {
-                // Theme Row
+                // Theme Row (System / Light / Dark)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -128,16 +130,13 @@ fun SettingsScreen(
                             .padding(PlainSpacing.gutterXs),
                         horizontalArrangement = Arrangement.spacedBy(PlainSpacing.gutterXs),
                     ) {
-                        ThemePolarityPill(
-                            label = "Dark",
-                            selected = uiState.isDarkTheme,
-                            onClick = { onSetDarkTheme(true) },
-                        )
-                        ThemePolarityPill(
-                            label = "Light",
-                            selected = !uiState.isDarkTheme,
-                            onClick = { onSetDarkTheme(false) },
-                        )
+                        ThemeMode.entries.forEach { mode ->
+                            ThemePolarityPill(
+                                label = mode.label,
+                                selected = uiState.themeMode == mode,
+                                onClick = { onSetThemeMode(mode) },
+                            )
+                        }
                     }
                 }
 
@@ -217,13 +216,15 @@ private fun ThemePolarityPill(
                 else Modifier,
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = PlainSpacing.gutterMd, vertical = PlainSpacing.gutterXs),
+            .padding(horizontal = 12.dp, vertical = PlainSpacing.gutterXs),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
             style = typography.labelMd,
             color = if (selected) colors.onSurface else colors.mutedText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
